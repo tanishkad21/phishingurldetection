@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>URL Safety Checker</title>
+    <style>
+        body { font-family: Arial; text-align: center; padding-top: 50px; }
+        input { width: 300px; padding: 10px; }
+        button { padding: 10px 20px; }
+        .result { font-size: 1.5em; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>URL Safety Checker</h1>
+    <form method="POST" action="/check">
+        <input type="text" name="url" placeholder="Enter URL..." required>
+        <button type="submit">Check</button>
+    </form>
+
+    {% if result %}
+        <div class="result">
+            <strong>{{ url }}</strong> is classified as:
+            <span style="color:
+                {% if result == 'Safe' %}green
+                {% elif result == 'Suspicious' %}orange
+                {% else %}red{% endif %};
+                ">{{ result }}</span>
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>🌿 URL Safety Checker</title>
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      margin: 0; padding: 0; overflow-x: hidden;
+      background: #fef6e4; min-height: 100vh; 
+    }
+
+    /* Background layers */
+    .background, .cloud-bg, .cloud-bg2, .foreground {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; pointer-events: none;
+    }
+    .cloud-bg { z-index: 1; }
+    .cloud-bg2 { z-index: 2; }
+    .castle-container { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; width: 100%; max-width: 1200px; pointer-events: none; }
+    .castle img { width: 100%; display: block; }
+    .foreground { z-index: 4; }
+
+    /* Checker container */
+    .container { 
+      position: relative; max-width: 700px; margin: 4em auto; 
+      padding: 2em; background: rgba(255,255,255,0.95); 
+      border-radius: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); z-index: 10;
+    }
+
+    h1 { text-align: center; color: #355070; margin-bottom: 1em; }
+
+    input { width: 70%; padding: 0.5em 1em; border-radius: 12px; border: 1px solid #ccc; font-size: 1em; margin-right: 0.5em; }
+    button { padding: 0.55em 1.2em; border-radius: 12px; border: none; font-size: 1em; 
+             background: linear-gradient(135deg, #a1c4fd, #c2e9fb); color: #fff; cursor: pointer; transition: 0.3s; }
+    button:hover { background: linear-gradient(135deg, #c2e9fb, #a1c4fd); }
+
+    .result { margin-top: 2em; padding: 1em 1.5em; border-radius: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); transition: 0.3s; }
+    .safe { background: #a8e6cf; color: #2e7d32; }
+    .suspicious { background: #ffd3b6; color: #f57c00; }
+    .high-risk { background: #ffaaa5; color: #d32f2f; }
+
+    ul { padding-left: 1.5em; }
+    .feature-card, .ml-reason { margin: 0.5em 0; padding: 0.5em 1em; border-radius: 12px; 
+                                 background: #fff9f4; display: none; font-family: monospace; overflow-x: auto; }
+
+    .toggle-btn { background: none; border: none; color: #355070; cursor: pointer; font-size: 0.9em; margin-top: 0.5em; text-decoration: underline; }
+
+    hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+    p { font-size: 0.85em; color: #555; }
+
+    /* Subtle fade-in */
+    .castle-container, .castle img, .cloud-bg, .cloud-bg2 { animation: fadeIn 2s ease-in; }
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+  </style>
+
+  <script>
+    function toggleFeatures() {
+      const card = document.getElementById('features-card');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    }
+    function toggleMLReason() {
+      const card = document.getElementById('ml-reason-card');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Audio -->
+  <audio src="http://cinemont.com/tutorials/howls/in_the_rain.mp3" autoplay loop></audio>
+
+  <!-- Background & Castle -->
+  <img class="background" src="http://cinemont.com/tutorials/howls/background.jpg">
+  <img class="cloud-bg" src="http://cinemont.com/tutorials/howls/cloud-bg.png">
+  <img class="cloud-bg2" src="http://cinemont.com/tutorials/howls/cloud-bg.png">
+  <div class="castle-container">
+    <div class="castle"><img src="http://cinemont.com/tutorials/howls/main.png"></div>
+  </div>
+  <img class="foreground" src="http://cinemont.com/tutorials/howls/foreground.png">
+
+  <!-- URL Checker -->
+  <div class="container">
+    <h1>🌿 URL Safety Checker</h1>
+    <form method="post" action="/classify">
+      <input name="url" placeholder="Enter URL here..." value="{{ url|default('') }}" />
+      <button type="submit">Check</button>
+    </form>
+
+    {% if url %}
+      {% set cls = 'safe' if prediction == 'Safe' else ('suspicious' if prediction == 'Suspicious' else 'high-risk') %}
+      <div class="result {{ cls }}">
+        <h2>{{ prediction }}</h2>
+
+        <!-- Heuristic + ML explanation -->
+        {% if explanation %}
+          <ul>
+            {% for line in explanation %}
+              <li>{{ line }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <!-- ML token reasoning toggle -->
+        {% if ml_reason %}
+          <button type="button" class="toggle-btn" onclick="toggleMLReason()">🔍 Show ML reasoning</button>
+          <div id="ml-reason-card" class="ml-reason">
+            <ul>
+              {% for token in ml_reason %}
+                <li>{{ token }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <!-- Detailed feature toggle -->
+        {% if features %}
+          <button type="button" class="toggle-btn" onclick="toggleFeatures()">🔍 Show detailed features</button>
+          <div id="features-card" class="feature-card">
+            <pre>{{ features|tojson(indent=2) }}</pre>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <hr/>
+    <p>You can also POST to <code>/api/classify</code> with JSON: <code>{"url": "..."}</code></p>
+  </div>
+
+</body>
+</html>
